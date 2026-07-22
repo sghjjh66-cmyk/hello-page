@@ -1,3 +1,6 @@
 .mcp.json
 .env
 node_modules
+
+.vercel
+.env*
