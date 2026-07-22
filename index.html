@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>박지혜 Park Jihye | 대변인실 외신업무팀</title>
+<style>
+  :root {
+    --navy: #003668;
+    --navy-light: #0a4f92;
+    --red: #e6002d;
+    --ice: #cfe0f2;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+    background: #eef2f7;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 28px;
+    padding: 24px 16px;
+  }
+
+  .card {
+    width: 100%;
+    max-width: 340px;
+    background: linear-gradient(160deg, var(--navy) 0%, var(--navy-light) 100%);
+    color: #fff;
+    border-radius: 22px;
+    padding: 30px 26px;
+    box-shadow: 0 16px 40px rgba(0, 54, 104, 0.28);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+  }
+  .card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 24px 50px rgba(0, 54, 104, 0.4);
+  }
+
+  .logo-area {
+    text-align: center;
+    margin-bottom: 18px;
+  }
+  .logo-area img {
+    width: 84px;
+    height: auto;
+  }
+
+  .id-block {
+    text-align: center;
+  }
+  .id-block .name-kr {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+  }
+  .id-block .name-en {
+    margin-top: 2px;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--ice);
+    text-transform: uppercase;
+  }
+  .id-block .role {
+    margin-top: 10px;
+    font-size: 12.5px;
+    color: var(--ice);
+    line-height: 1.5;
+  }
+  .id-block .role .en {
+    display: block;
+    font-size: 10.5px;
+    color: rgba(207, 224, 242, 0.75);
+  }
+
+  .divider {
+    height: 1px;
+    background: rgba(255, 255, 255, 0.18);
+    margin: 18px 0;
+  }
+
+  .duty-list {
+    list-style: none;
+  }
+  .duty-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 6px 0;
+    font-size: 12.5px;
+    line-height: 1.4;
+  }
+  .duty-list li::before {
+    content: "";
+    flex-shrink: 0;
+    width: 5px;
+    height: 5px;
+    margin-top: 6px;
+    border-radius: 50%;
+    background: var(--red);
+  }
+  .duty-list .en {
+    display: block;
+    font-size: 10.5px;
+    color: rgba(207, 224, 242, 0.75);
+    margin-top: 1px;
+  }
+
+  .contact {
+    margin-top: 18px;
+    display: flex;
+    gap: 8px;
+  }
+  .mail-btn {
+    flex: 1;
+    display: block;
+    text-align: center;
+    background: #fff;
+    color: var(--navy);
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 13px;
+    padding: 11px;
+    border-radius: 999px;
+  }
+  .mail-btn span {
+    display: block;
+    font-weight: 400;
+    font-size: 10px;
+    color: var(--navy-light);
+    margin-top: 1px;
+  }
+
+  .copy-btn {
+    flex: 1;
+    background: transparent;
+    color: #fff;
+    border: 1.5px solid rgba(255, 255, 255, 0.55);
+    font-family: inherit;
+    font-weight: 600;
+    font-size: 12.5px;
+    padding: 11px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .copy-btn:hover {
+    background: rgba(255, 255, 255, 0.12);
+  }
+
+  footer {
+    text-align: center;
+    margin-top: 16px;
+    font-size: 9.5px;
+    color: rgba(207, 224, 242, 0.6);
+  }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 32px;
+    transform: translate(-50%, 12px);
+    background: var(--navy);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 10px 20px;
+    border-radius: 999px;
+    box-shadow: 0 10px 24px rgba(0, 54, 104, 0.35);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+
+  .section-divider {
+    width: 100%;
+    max-width: 340px;
+    height: 1px;
+    background: rgba(0, 54, 104, 0.12);
+  }
+
+  .clocks-wrap {
+    width: 100%;
+    max-width: 340px;
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .clock-card {
+    flex: 1;
+    min-width: 0;
+    background: linear-gradient(160deg, #ffffff 0%, #eef4fb 100%);
+    border-radius: 16px;
+    padding: 12px 6px 10px;
+    text-align: center;
+    box-shadow: 0 10px 24px rgba(0, 54, 104, 0.12);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+  }
+  .clock-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 32px rgba(0, 54, 104, 0.18);
+  }
+  .clock-city {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #1f2937;
+    letter-spacing: 0.2px;
+  }
+  .clock-city .en {
+    display: block;
+    margin-top: 1px;
+    font-size: 7px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: #9aa5b1;
+  }
+  .analog-clock {
+    width: 74px;
+    height: 74px;
+    margin: 8px auto 0;
+  }
+  .clock-face {
+    fill: #fff;
+    stroke: rgba(0, 54, 104, 0.16);
+    stroke-width: 4;
+  }
+  .tick {
+    stroke: #c3cedb;
+    stroke-width: 4;
+    stroke-linecap: round;
+  }
+  .hand {
+    stroke-linecap: round;
+  }
+  .hour-hand {
+    stroke: #1f2937;
+    stroke-width: 9;
+  }
+  .minute-hand {
+    stroke: #1f2937;
+    stroke-width: 6;
+  }
+  .second-hand {
+    stroke: var(--red);
+    stroke-width: 3;
+  }
+  .center-dot {
+    fill: var(--navy);
+  }
+
+  /* Seoul — navy dial */
+  .clock-card.variant-navy {
+    background: linear-gradient(160deg, var(--navy) 0%, var(--navy-light) 100%);
+  }
+  .clock-card.variant-navy .clock-city,
+  .clock-card.variant-navy .clock-city .en {
+    color: #fff;
+  }
+  .clock-card.variant-navy .clock-city .en {
+    color: var(--ice);
+  }
+  .clock-card.variant-navy .clock-face {
+    fill: rgba(255, 255, 255, 0.05);
+    stroke: rgba(255, 255, 255, 0.4);
+  }
+  .clock-card.variant-navy .tick {
+    stroke: rgba(255, 255, 255, 0.6);
+  }
+  .clock-card.variant-navy .hour-hand,
+  .clock-card.variant-navy .minute-hand {
+    stroke: #fff;
+  }
+  .clock-card.variant-navy .second-hand {
+    stroke: var(--red);
+  }
+  .clock-card.variant-navy .center-dot {
+    fill: #fff;
+  }
+
+  /* New York — ivory dial, navy hands */
+  .clock-card.variant-white .clock-face {
+    fill: #fff;
+    stroke: rgba(0, 54, 104, 0.2);
+  }
+  .clock-card.variant-white .hour-hand,
+  .clock-card.variant-white .minute-hand {
+    stroke: var(--navy);
+  }
+  .clock-card.variant-white .second-hand {
+    stroke: var(--red);
+  }
+  .clock-card.variant-white .center-dot {
+    fill: var(--navy);
+  }
+
+  /* London — red-rimmed dial */
+  .clock-card.variant-red {
+    background: linear-gradient(160deg, #ffffff 0%, #fdeef0 100%);
+  }
+  .clock-card.variant-red .clock-face {
+    fill: #fff;
+    stroke: var(--red);
+    stroke-width: 5;
+  }
+  .clock-card.variant-red .tick {
+    stroke: #e6a7b3;
+  }
+  .clock-card.variant-red .hour-hand,
+  .clock-card.variant-red .minute-hand {
+    stroke: var(--navy);
+  }
+  .clock-card.variant-red .second-hand {
+    stroke: var(--red);
+  }
+  .clock-card.variant-red .center-dot {
+    fill: var(--red);
+  }
+
+  .auth-card {
+    padding: 26px 24px;
+  }
+  .auth-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+  .auth-tab-btn {
+    flex: 1;
+    background: transparent;
+    color: #fff;
+    border: 1.5px solid rgba(255, 255, 255, 0.4);
+    font-family: inherit;
+    font-weight: 600;
+    font-size: 12.5px;
+    padding: 9px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+  .auth-tab-btn.active {
+    background: #fff;
+    color: var(--navy);
+  }
+
+  .auth-form {
+    display: none;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .auth-form.active {
+    display: flex;
+  }
+  .auth-form input {
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: none;
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+  }
+  .auth-form button[type="submit"] {
+    background: #fff;
+    color: var(--navy);
+    font-weight: 700;
+    border: none;
+    padding: 12px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    cursor: pointer;
+    margin-top: 4px;
+  }
+
+  .auth-msg {
+    margin-top: 12px;
+    font-size: 12px;
+    text-align: center;
+    min-height: 14px;
+  }
+  .auth-msg.error {
+    color: #ffd0d8;
+  }
+  .auth-msg.success {
+    color: #cdf5d8;
+  }
+
+  .logout-btn {
+    background: transparent;
+    color: #fff;
+    border: 1.5px solid rgba(255, 255, 255, 0.55);
+    font-family: inherit;
+    font-weight: 600;
+    font-size: 11.5px;
+    padding: 9px 16px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+    flex-shrink: 0;
+  }
+  .logout-btn:hover {
+    background: rgba(255, 255, 255, 0.12);
+  }
+
+  #profileSection {
+    display: none;
+    width: 100%;
+    flex-direction: column;
+    align-items: center;
+    gap: 28px;
+  }
+  #profileSection.show {
+    display: flex;
+  }
+
+  .top-nav {
+    width: 100%;
+    max-width: 340px;
+  }
+  .chatbot-link {
+    display: block;
+    text-align: center;
+    background: linear-gradient(160deg, var(--navy) 0%, var(--navy-light) 100%);
+    color: #fff;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 13px;
+    padding: 13px;
+    border-radius: 999px;
+    box-shadow: 0 10px 24px rgba(0, 54, 104, 0.2);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .chatbot-link:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 16px 32px rgba(0, 54, 104, 0.3);
+  }
+
+  .welcome-bar {
+    display: none;
+    width: 100%;
+    max-width: 340px;
+    background: linear-gradient(160deg, var(--navy) 0%, var(--navy-light) 100%);
+    color: #fff;
+    border-radius: 16px;
+    padding: 14px 18px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: 0 10px 24px rgba(0, 54, 104, 0.2);
+  }
+  .welcome-bar.show {
+    display: flex;
+  }
+  .welcome-bar .welcome-text {
+    font-size: 13px;
+    font-weight: 700;
+  }
+</style>
+</head>
+<body>
+  <div class="top-nav">
+    <a class="chatbot-link" href="chat.html">💬 RAG 챗봇 바로가기</a>
+  </div>
+
+  <div id="welcomeBar" class="welcome-bar">
+    <div class="welcome-text"><span id="welcomeId"></span>님 환영합니다</div>
+    <button type="button" class="logout-btn" id="logoutBtn">로그아웃</button>
+  </div>
+
+  <div id="profileSection">
+  <div class="card">
+
+    <div class="logo-area">
+      <img src="재정경제부.svg" alt="재정경제부 로고">
+    </div>
+
+    <div class="id-block">
+      <div class="name-kr">박지혜</div>
+      <div class="name-en">Park Jihye</div>
+      <div class="role">
+        대변인실 외신업무팀
+        <span class="en">International Media Relations Team, Spokesperson's Office</span>
+        <span class="en">Ministry of Finance and Economy of Korea</span>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <ul class="duty-list">
+      <li>
+        <div>
+          인터뷰, 브리핑, 간담회 등 외신홍보
+          <span class="en">Foreign press interviews, briefings &amp; conferences</span>
+        </div>
+      </li>
+      <li>
+        <div>
+          외신모니터링 및 분석
+          <span class="en">Foreign media monitoring &amp; analysis</span>
+        </div>
+      </li>
+      <li>
+        <div>
+          영문홈페이지 및 SNS 운영총괄
+          <span class="en">English website &amp; social media management</span>
+        </div>
+      </li>
+    </ul>
+
+    <div class="divider"></div>
+
+    <div class="contact">
+      <a class="mail-btn" href="mailto:parkjihye66@korea.kr">
+        parkjihye66@korea.kr
+        <span>이메일 보내기 · Email</span>
+      </a>
+      <button class="copy-btn" onclick="copyEmail()">이메일 복사</button>
+    </div>
+
+    <footer>대변인실 외신업무팀 · International Media Relations Team</footer>
+
+  </div>
+
+  <div class="section-divider"></div>
+
+  <div class="clocks-wrap">
+    <div class="clock-card variant-navy">
+      <div class="clock-city">서울 <span class="en">SEOUL</span></div>
+      <svg class="analog-clock" viewBox="0 0 200 200">
+        <circle class="clock-face" cx="100" cy="100" r="94"/>
+        <g class="ticks">
+          <line class="tick" x1="100" y1="10" x2="100" y2="22" transform="rotate(0 100 100)"/>
+          <line class="tick" x1="100" y1="10" x2="100" y2="22" transform="rotate(30 100 100)"/>
+          <line class="tick" x1="100" y1="10" x2="100" y2="22" transform="rotate(60 100 100)"/>
+          <line class="tick" x1="100" y1="10" x2="100" y2="22" transform="rotate(90 100 100)"/>
+          <line class="tick" x1="100" y1="10" x2="100" y2="22" transform="rotate(120 100 100)"/>
+          <line class="tick" x1="100" y1="10" x2="100" y2="22" transform="rotate(150 100 100)"/>
+          <line class="tick" x1="100" y1="10" x2="100" y2="22" transform="rotate(180 100 100)"/>
+          <line class="tick" x1="100" y1="10" x2="100" y2="22" transform="rotate(210 100 100)"/>
+          <line class="tick" x1="100" y1="10" x2="100" y2="22" transform="rotate(240 100 100)"/>
+          <line class="tick" x1="100" y1="10" x2="100" y2="22" transform="rotate(270 100 100)"/>
+          <line class="tick" x1="100" y1="10" x2="100" y2="22" transform="rotate(300 100 100)"/>
+          <line class="tick" x1="100" y1="10" x2="100" y2="22" transform="rotate(330 100 100)"/>
+        </g>
+        <line class="hand hour-hand" id="hand-hour-seoul" x1="100" y1="100" x2="100" y2="58"/>
+        <line class="hand minute-hand" id="hand-min-seoul" x1="100" y1="100" x2="100" y2="38"/>
+        <line class="hand second-hand" id="hand-sec-seoul" x1="100" y1="100" x2="100" y2="30"/>
+        <circle class="center-dot" cx="100" cy="100" r="4.5"/>
+      </svg>
+    </div>
+
+    <div class="clock-card variant-white">
+      <div class="clock-city">뉴욕 <span class="en">NEW YORK</span></div>
+      <svg class="analog-clock" viewBox="0 0 200 200">
+        <circle class="clock-face" cx="100" cy="100" r="94"/>
+        <g class="ticks">
+          <line class="tick" x1="100" y1="10" x2="100" y2="22" transform="rotate(0 100 100)"/>
+          <line class="tick" x1="100" y1="10" x2="100" y2="22" transform="rotate(30 100 100)"/>
+          <line class="tick" x1="100" y1="10" x2="100" y2="22" transform="rotate(60 100 100)"/>
+          <line class="tick" x1="100" y1="10" x2="100" y2="22" transform="rotate(90 100 100)"/>
+          <line class="tick" x1="100" y1="10" x2="100" y2="22" transform="rotate(120 100 100)"/>
+          <line class="tick" x1="100" y1="10" x2="100" y2="22" transform="rotate(150 100 100)"/>
+          <line class="tick" x1="100" y1="10" x2="100" y2="22" transform="rotate(180 100 100)"/>
+          <line class="tick" x1="100" y1="10" x2="100" y2="22" transform="rotate(210 100 100)"/>
+          <line class="tick" x1="100" y1="10" x2="100" y2="22" transform="rotate(240 100 100)"/>
+          <line class="tick" x1="100" y1="10" x2="100" y2="22" transform="rotate(270 100 100)"/>
+          <line class="tick" x1="100" y1="10" x2="100" y2="22" transform="rotate(300 100 100)"/>
+          <line class="tick" x1="100" y1="10" x2="100" y2="22" transform="rotate(330 100 100)"/>
+        </g>
+        <line class="hand hour-hand" id="hand-hour-newyork" x1="100" y1="100" x2="100" y2="58"/>
+        <line class="hand minute-hand" id="hand-min-newyork" x1="100" y1="100" x2="100" y2="38"/>
+        <line class="hand second-hand" id="hand-sec-newyork" x1="100" y1="100" x2="100" y2="30"/>
+        <circle class="center-dot" cx="100" cy="100" r="4.5"/>
+      </svg>
+    </div>
+
+    <div class="clock-card variant-red">
+      <div class="clock-city">런던 <span class="en">LONDON</span></div>
+      <svg class="analog-clock" viewBox="0 0 200 200">
+        <circle class="clock-face" cx="100" cy="100" r="94"/>
+        <g class="ticks">
+          <line class="tick" x1="100" y1="10" x2="100" y2="22" transform="rotate(0 100 100)"/>
+          <line class="tick" x1="100" y1="10" x2="100" y2="22" transform="rotate(30 100 100)"/>
+          <line class="tick" x1="100" y1="10" x2="100" y2="22" transform="rotate(60 100 100)"/>
+          <line class="tick" x1="100" y1="10" x2="100" y2="22" transform="rotate(90 100 100)"/>
+          <line class="tick" x1="100" y1="10" x2="100" y2="22" transform="rotate(120 100 100)"/>
+          <line class="tick" x1="100" y1="10" x2="100" y2="22" transform="rotate(150 100 100)"/>
+          <line class="tick" x1="100" y1="10" x2="100" y2="22" transform="rotate(180 100 100)"/>
+          <line class="tick" x1="100" y1="10" x2="100" y2="22" transform="rotate(210 100 100)"/>
+          <line class="tick" x1="100" y1="10" x2="100" y2="22" transform="rotate(240 100 100)"/>
+          <line class="tick" x1="100" y1="10" x2="100" y2="22" transform="rotate(270 100 100)"/>
+          <line class="tick" x1="100" y1="10" x2="100" y2="22" transform="rotate(300 100 100)"/>
+          <line class="tick" x1="100" y1="10" x2="100" y2="22" transform="rotate(330 100 100)"/>
+        </g>
+        <line class="hand hour-hand" id="hand-hour-london" x1="100" y1="100" x2="100" y2="58"/>
+        <line class="hand minute-hand" id="hand-min-london" x1="100" y1="100" x2="100" y2="38"/>
+        <line class="hand second-hand" id="hand-sec-london" x1="100" y1="100" x2="100" y2="30"/>
+        <circle class="center-dot" cx="100" cy="100" r="4.5"/>
+      </svg>
+    </div>
+  </div>
+  </div>
+
+  <div class="card auth-card" id="authCard">
+    <div class="auth-tabs" id="authTabs">
+      <button type="button" class="auth-tab-btn active" data-tab="login">로그인</button>
+      <button type="button" class="auth-tab-btn" data-tab="signup">회원가입</button>
+    </div>
+
+    <form id="loginForm" class="auth-form active">
+      <input type="text" id="loginId" placeholder="아이디" autocomplete="username" required>
+      <input type="password" id="loginPassword" placeholder="비밀번호" autocomplete="current-password" required>
+      <button type="submit">로그인</button>
+    </form>
+
+    <form id="signupForm" class="auth-form">
+      <input type="text" id="signupId" placeholder="아이디" autocomplete="username" required>
+      <input type="password" id="signupPassword" placeholder="비밀번호" autocomplete="new-password" required>
+      <button type="submit">가입하기</button>
+    </form>
+
+    <div id="authMsg" class="auth-msg"></div>
+  </div>
+
+  <div id="toast" class="toast">복사되었습니다!</div>
+
+  <script>
+    const WORLD_CLOCKS = [
+      { id: "seoul", timeZone: "Asia/Seoul" },
+      { id: "newyork", timeZone: "America/New_York" },
+      { id: "london", timeZone: "Europe/London" },
+    ];
+
+    function getTimeInZone(timeZone) {
+      const fmt = new Intl.DateTimeFormat("en-US", {
+        timeZone,
+        hour12: false,
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+      });
+      const parts = fmt.formatToParts(new Date());
+      const get = (type) => Number(parts.find((p) => p.type === type).value);
+      return { h: get("hour") % 24, m: get("minute"), s: get("second") };
+    }
+
+    function updateClocks() {
+      WORLD_CLOCKS.forEach(({ id, timeZone }) => {
+        const { h, m, s } = getTimeInZone(timeZone);
+        const secDeg = s * 6;
+        const minDeg = m * 6 + s * 0.1;
+        const hourDeg = (h % 12) * 30 + m * 0.5;
+
+        document.getElementById(`hand-hour-${id}`).setAttribute(
+          "transform", `rotate(${hourDeg} 100 100)`
+        );
+        document.getElementById(`hand-min-${id}`).setAttribute(
+          "transform", `rotate(${minDeg} 100 100)`
+        );
+        document.getElementById(`hand-sec-${id}`).setAttribute(
+          "transform", `rotate(${secDeg} 100 100)`
+        );
+      });
+    }
+    updateClocks();
+    setInterval(updateClocks, 1000);
+
+    function copyEmail() {
+      const email = "parkjihye66@korea.kr";
+      const showToast = () => {
+        const toast = document.getElementById("toast");
+        toast.classList.add("show");
+        setTimeout(() => toast.classList.remove("show"), 2000);
+      };
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(email).then(showToast).catch(() => fallbackCopy(email, showToast));
+      } else {
+        fallbackCopy(email, showToast);
+      }
+    }
+
+    function fallbackCopy(text, done) {
+      const input = document.createElement("textarea");
+      input.value = text;
+      input.style.position = "fixed";
+      input.style.opacity = "0";
+      document.body.appendChild(input);
+      input.select();
+      document.execCommand("copy");
+      document.body.removeChild(input);
+      done();
+    }
+
+    const authTabs = document.getElementById("authTabs");
+    const authCard = document.getElementById("authCard");
+    const loginForm = document.getElementById("loginForm");
+    const signupForm = document.getElementById("signupForm");
+    const authMsg = document.getElementById("authMsg");
+    const welcomeBar = document.getElementById("welcomeBar");
+    const welcomeId = document.getElementById("welcomeId");
+    const profileSection = document.getElementById("profileSection");
+
+    function setAuthMsg(text, type) {
+      authMsg.textContent = text || "";
+      authMsg.className = "auth-msg" + (type ? ` ${type}` : "");
+    }
+
+    function showTab(tab) {
+      authTabs.querySelectorAll(".auth-tab-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.tab === tab);
+      });
+      loginForm.classList.toggle("active", tab === "login");
+      signupForm.classList.toggle("active", tab === "signup");
+      setAuthMsg("");
+    }
+
+    authTabs.addEventListener("click", (e) => {
+      const btn = e.target.closest(".auth-tab-btn");
+      if (btn) showTab(btn.dataset.tab);
+    });
+
+    function showLoggedIn(loginId) {
+      authCard.style.display = "none";
+      welcomeId.textContent = loginId;
+      welcomeBar.classList.add("show");
+      profileSection.classList.add("show");
+    }
+
+    function showLoggedOut() {
+      authCard.style.display = "";
+      welcomeBar.classList.remove("show");
+      profileSection.classList.remove("show");
+      loginForm.reset();
+      signupForm.reset();
+      showTab("login");
+    }
+
+    async function refreshAuthState() {
+      const res = await fetch("/api/me");
+      const data = await res.json();
+      if (data.loggedIn) {
+        showLoggedIn(data.login_id);
+      } else {
+        showLoggedOut();
+      }
+    }
+
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const login_id = document.getElementById("loginId").value.trim();
+      const password = document.getElementById("loginPassword").value;
+      setAuthMsg("");
+
+      const res = await fetch("/api/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ login_id, password }),
+      });
+      const data = await res.json();
+
+      if (res.ok) {
+        loginForm.reset();
+        showLoggedIn(data.login_id);
+      } else {
+        setAuthMsg(data.error || "로그인에 실패했습니다.", "error");
+      }
+    });
+
+    signupForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const login_id = document.getElementById("signupId").value.trim();
+      const password = document.getElementById("signupPassword").value;
+      setAuthMsg("");
+
+      const res = await fetch("/api/signup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ login_id, password }),
+      });
+      const data = await res.json();
+
+      if (res.ok) {
+        signupForm.reset();
+        showTab("login");
+        setAuthMsg("가입이 완료되었습니다. 로그인해주세요.", "success");
+      } else {
+        setAuthMsg(data.error || "회원가입에 실패했습니다.", "error");
+      }
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      await fetch("/api/logout", { method: "POST" });
+      showLoggedOut();
+    });
+
+    refreshAuthState();
+  </script>
+</body>
+</html>

@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RAG 챗봇 | 박지혜 Park Jihye</title>
+<style>
+  :root {
+    --navy: #003668;
+    --navy-light: #0a4f92;
+    --red: #e6002d;
+    --ice: #cfe0f2;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+    background: #eef2f7;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 16px 40px;
+    gap: 16px;
+  }
+
+  .top-bar {
+    width: 100%;
+    max-width: 900px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--navy);
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 13px;
+    background: #fff;
+    padding: 9px 16px;
+    border-radius: 999px;
+    box-shadow: 0 6px 16px rgba(0, 54, 104, 0.12);
+    flex-shrink: 0;
+  }
+  .top-bar h1 {
+    font-size: 16px;
+    color: var(--navy);
+    font-weight: 800;
+  }
+
+  .page-layout {
+    width: 100%;
+    max-width: 900px;
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .sidebar {
+    width: 240px;
+    flex-shrink: 0;
+    background: #fff;
+    border-radius: 20px;
+    box-shadow: 0 16px 40px rgba(0, 54, 104, 0.12);
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .sidebar h2 {
+    font-size: 14px;
+    color: var(--navy);
+    font-weight: 800;
+  }
+  .sidebar-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .sidebar-actions button {
+    background: var(--navy);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 9px 4px;
+    font-family: inherit;
+    font-weight: 700;
+    font-size: 11.5px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .sidebar-actions button:hover:not(:disabled) {
+    background: var(--navy-light);
+  }
+  .sidebar-actions button:disabled {
+    background: #c3cedb;
+    cursor: not-allowed;
+  }
+
+  .session-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 420px;
+    overflow-y: auto;
+  }
+  .session-item {
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: #eef4fb;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+  .session-item:hover {
+    background: var(--ice);
+  }
+  .session-item.selected {
+    background: linear-gradient(160deg, var(--navy) 0%, var(--navy-light) 100%);
+    color: #fff;
+  }
+  .session-item .s-title {
+    font-size: 12.5px;
+    font-weight: 700;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .session-item .s-date {
+    margin-top: 2px;
+    font-size: 10px;
+    color: #9aa5b1;
+  }
+  .session-item.selected .s-date {
+    color: var(--ice);
+  }
+
+  .sidebar-empty {
+    font-size: 11.5px;
+    color: #9aa5b1;
+    text-align: center;
+    padding: 12px 0;
+  }
+  .sidebar-msg {
+    font-size: 11.5px;
+    text-align: center;
+    color: var(--navy-light);
+    font-weight: 600;
+    min-height: 14px;
+  }
+
+  .main-content {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .panel {
+    width: 100%;
+    background: #fff;
+    border-radius: 20px;
+    box-shadow: 0 16px 40px rgba(0, 54, 104, 0.12);
+    padding: 20px;
+  }
+
+  @media (max-width: 760px) {
+    .page-layout {
+      flex-direction: column;
+    }
+    .sidebar {
+      width: 100%;
+    }
+    .session-list {
+      max-height: 200px;
+    }
+  }
+
+  .upload-panel {
+    background: linear-gradient(160deg, var(--navy) 0%, var(--navy-light) 100%);
+    color: #fff;
+  }
+  .upload-panel h2 {
+    font-size: 14px;
+    margin-bottom: 10px;
+  }
+  .upload-drop {
+    display: block;
+    border: 1.5px dashed rgba(255, 255, 255, 0.5);
+    border-radius: 14px;
+    padding: 18px;
+    text-align: center;
+    cursor: pointer;
+    font-size: 12.5px;
+    color: var(--ice);
+    transition: background 0.2s ease;
+  }
+  .upload-drop:hover,
+  .upload-drop.dragover {
+    background: rgba(255, 255, 255, 0.08);
+  }
+  .upload-drop input {
+    display: none;
+  }
+
+  .file-list {
+    margin-top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .file-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 12px;
+  }
+  .file-item .name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .file-item .status {
+    flex-shrink: 0;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .file-item .status.ready { color: #cdf5d8; }
+  .file-item .status.loading { color: var(--ice); }
+  .file-item .status.error { color: #ffd0d8; }
+
+  .upload-status {
+    margin-top: 12px;
+    text-align: center;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ice);
+  }
+  .upload-status.ready {
+    color: #cdf5d8;
+  }
+
+  .chat-panel {
+    display: flex;
+    flex-direction: column;
+    height: 480px;
+  }
+  .messages {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-right: 4px;
+    margin-bottom: 12px;
+  }
+  .msg {
+    max-width: 82%;
+    padding: 10px 14px;
+    border-radius: 14px;
+    font-size: 13px;
+    line-height: 1.55;
+    white-space: pre-wrap;
+  }
+  .msg.user {
+    align-self: flex-end;
+    background: linear-gradient(160deg, var(--navy) 0%, var(--navy-light) 100%);
+    color: #fff;
+    border-bottom-right-radius: 4px;
+  }
+  .msg.assistant {
+    align-self: flex-start;
+    background: #eef2f7;
+    color: #1f2937;
+    border-bottom-left-radius: 4px;
+  }
+  .msg.system-note {
+    align-self: center;
+    background: transparent;
+    color: #9aa5b1;
+    font-size: 11.5px;
+  }
+  .msg.loading {
+    align-self: flex-start;
+    background: #eef2f7;
+    color: #9aa5b1;
+    font-style: italic;
+  }
+
+  .chat-input-row {
+    display: flex;
+    gap: 8px;
+  }
+  .chat-input-row textarea {
+    flex: 1;
+    resize: none;
+    border: 1.5px solid #dbe4ee;
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+    min-height: 44px;
+    max-height: 100px;
+  }
+  .chat-input-row textarea:focus {
+    border-color: var(--navy-light);
+  }
+  .chat-input-row textarea:disabled {
+    background: #f3f5f8;
+    color: #aab4c0;
+  }
+
+  .send-btn {
+    background: var(--navy);
+    color: #fff;
+    border: none;
+    border-radius: 999px;
+    padding: 0 22px;
+    font-family: inherit;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .send-btn:hover:not(:disabled) {
+    background: var(--navy-light);
+  }
+  .send-btn:disabled {
+    background: #c3cedb;
+    cursor: not-allowed;
+  }
+
+  .hint {
+    font-size: 11px;
+    color: #9aa5b1;
+    text-align: center;
+    margin-top: 8px;
+  }
+
+  @media (max-width: 480px) {
+    .chat-panel { height: 420px; }
+  }
+</style>
+</head>
+<body>
+  <div class="top-bar">
+    <a class="back-link" href="index.html">← 프로필로 돌아가기</a>
+    <h1>RAG 챗봇</h1>
+  </div>
+
+  <div class="page-layout">
+    <aside class="sidebar">
+      <h2>💾 저장된 대화</h2>
+      <div class="sidebar-actions">
+        <button type="button" id="saveChatBtn">저장</button>
+        <button type="button" id="loadChatBtn" disabled>불러오기</button>
+        <button type="button" id="deleteChatBtn" disabled>삭제</button>
+        <button type="button" id="newChatBtn">새 대화</button>
+      </div>
+      <ul class="session-list" id="sessionList"></ul>
+      <div class="sidebar-msg" id="sidebarMsg"></div>
+    </aside>
+
+    <div class="main-content">
+      <div class="panel upload-panel">
+        <h2>📄 문서 업로드 (PDF)</h2>
+        <label class="upload-drop" id="dropZone">
+          PDF 파일을 클릭하거나 끌어다 놓아주세요 (여러 개 가능)
+          <input type="file" id="fileInput" accept="application/pdf" multiple>
+        </label>
+        <div class="file-list" id="fileList"></div>
+        <div class="upload-status" id="uploadStatus">아직 올린 문서가 없습니다.</div>
+      </div>
+
+      <div class="panel chat-panel">
+        <div class="messages" id="messages">
+          <div class="msg system-note">문서를 먼저 올리면 질문할 수 있어요.</div>
+        </div>
+        <div class="chat-input-row">
+          <textarea id="questionInput" placeholder="문서 내용에 대해 물어보세요..." disabled></textarea>
+          <button class="send-btn" id="sendBtn" disabled>보내기</button>
+        </div>
+        <div class="hint">답변은 올리신 문서 내용만을 근거로 합니다.</div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script>
+    pdfjsLib.GlobalWorkerOptions.workerSrc =
+      "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+    const dropZone = document.getElementById("dropZone");
+    const fileInput = document.getElementById("fileInput");
+    const fileList = document.getElementById("fileList");
+    const uploadStatus = document.getElementById("uploadStatus");
+    const messagesEl = document.getElementById("messages");
+    const questionInput = document.getElementById("questionInput");
+    const sendBtn = document.getElementById("sendBtn");
+
+    const documents = new Map(); // name -> { text, status }
+    const history = [];
+
+    function renderFileList() {
+      fileList.innerHTML = "";
+      documents.forEach((doc, name) => {
+        const item = document.createElement("div");
+        item.className = "file-item";
+        const statusText =
+          doc.status === "loading" ? "읽는 중..." :
+          doc.status === "error" ? "읽기 실패" : "준비 완료";
+        const nameEl = document.createElement("span");
+        nameEl.className = "name";
+        nameEl.textContent = name;
+        const statusEl = document.createElement("span");
+        statusEl.className = `status ${doc.status}`;
+        statusEl.textContent = statusText;
+        item.appendChild(nameEl);
+        item.appendChild(statusEl);
+        fileList.appendChild(item);
+      });
+    }
+
+    function updateUploadStatus() {
+      const all = [...documents.values()];
+      const ready = all.filter((d) => d.status === "ready");
+
+      if (all.length === 0) {
+        uploadStatus.textContent = "아직 올린 문서가 없습니다.";
+        uploadStatus.classList.remove("ready");
+      } else if (ready.length === all.length) {
+        uploadStatus.textContent = "문서 준비 완료";
+        uploadStatus.classList.add("ready");
+      } else {
+        uploadStatus.textContent = "문서를 읽는 중입니다...";
+        uploadStatus.classList.remove("ready");
+      }
+
+      const canSend = ready.length > 0;
+      questionInput.disabled = !canSend;
+      sendBtn.disabled = !canSend || sendBtn.dataset.busy === "1";
+    }
+
+    async function extractPdfText(file) {
+      const buf = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+      let text = "";
+      for (let i = 1; i <= pdf.numPages; i++) {
+        const page = await pdf.getPage(i);
+        const content = await page.getTextContent();
+        text += content.items.map((item) => item.str).join(" ") + "\n";
+      }
+      return text.trim();
+    }
+
+    async function handleFiles(files) {
+      for (const file of files) {
+        if (file.type !== "application/pdf") continue;
+        if (documents.has(file.name)) continue;
+
+        documents.set(file.name, { text: "", status: "loading" });
+        renderFileList();
+        updateUploadStatus();
+
+        try {
+          const text = await extractPdfText(file);
+          documents.set(file.name, { text, status: "ready" });
+        } catch (err) {
+          documents.set(file.name, { text: "", status: "error" });
+        }
+        renderFileList();
+        updateUploadStatus();
+      }
+    }
+
+    dropZone.addEventListener("click", (e) => {
+      if (e.target !== fileInput) fileInput.click();
+    });
+    fileInput.addEventListener("change", () => {
+      handleFiles([...fileInput.files]);
+      fileInput.value = "";
+    });
+    ["dragover", "dragenter"].forEach((evt) =>
+      dropZone.addEventListener(evt, (e) => {
+        e.preventDefault();
+        dropZone.classList.add("dragover");
+      })
+    );
+    ["dragleave", "drop"].forEach((evt) =>
+      dropZone.addEventListener(evt, (e) => {
+        e.preventDefault();
+        dropZone.classList.remove("dragover");
+      })
+    );
+    dropZone.addEventListener("drop", (e) => {
+      const files = [...(e.dataTransfer?.files || [])];
+      handleFiles(files);
+    });
+
+    function addMessage(role, text) {
+      const el = document.createElement("div");
+      el.className = `msg ${role}`;
+      el.textContent = text;
+      messagesEl.appendChild(el);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+      return el;
+    }
+
+    function combinedContext() {
+      return [...documents.entries()]
+        .filter(([, doc]) => doc.status === "ready")
+        .map(([name, doc]) => `[문서: ${name}]\n${doc.text}`)
+        .join("\n\n---\n\n");
+    }
+
+    async function sendQuestion() {
+      const question = questionInput.value.trim();
+      if (!question) return;
+
+      addMessage("user", question);
+      questionInput.value = "";
+      sendBtn.dataset.busy = "1";
+      sendBtn.disabled = true;
+      questionInput.disabled = true;
+      const loadingEl = addMessage("loading", "생각 중...");
+
+      try {
+        const res = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            question,
+            context: combinedContext(),
+            history,
+          }),
+        });
+        const data = await res.json();
+        loadingEl.remove();
+
+        if (res.ok) {
+          addMessage("assistant", data.answer);
+          history.push({ role: "user", content: question });
+          history.push({ role: "assistant", content: data.answer });
+        } else {
+          addMessage("assistant", data.error || "오류가 발생했습니다.");
+        }
+      } catch (err) {
+        loadingEl.remove();
+        addMessage("assistant", "서버와 통신 중 오류가 발생했습니다.");
+      } finally {
+        sendBtn.dataset.busy = "0";
+        questionInput.disabled = false;
+        updateUploadStatus();
+        questionInput.focus();
+      }
+    }
+
+    sendBtn.addEventListener("click", sendQuestion);
+    questionInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        sendQuestion();
+      }
+    });
+
+    const sessionListEl = document.getElementById("sessionList");
+    const sidebarMsgEl = document.getElementById("sidebarMsg");
+    const saveChatBtn = document.getElementById("saveChatBtn");
+    const loadChatBtn = document.getElementById("loadChatBtn");
+    const deleteChatBtn = document.getElementById("deleteChatBtn");
+    const newChatBtn = document.getElementById("newChatBtn");
+
+    let selectedSessionId = null;
+    let sessions = [];
+
+    function setSidebarMsg(text) {
+      sidebarMsgEl.textContent = text || "";
+      clearTimeout(setSidebarMsg._t);
+      if (text) {
+        setSidebarMsg._t = setTimeout(() => {
+          sidebarMsgEl.textContent = "";
+        }, 3000);
+      }
+    }
+
+    function updateSidebarButtons() {
+      loadChatBtn.disabled = selectedSessionId === null;
+      deleteChatBtn.disabled = selectedSessionId === null;
+    }
+
+    function renderSessionList() {
+      sessionListEl.innerHTML = "";
+      if (sessions.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "sidebar-empty";
+        empty.textContent = "저장된 대화가 없습니다.";
+        sessionListEl.appendChild(empty);
+        return;
+      }
+      sessions.forEach((s) => {
+        const item = document.createElement("li");
+        item.className = "session-item" + (s.id === selectedSessionId ? " selected" : "");
+        const title = document.createElement("div");
+        title.className = "s-title";
+        title.textContent = s.title || "제목 없음";
+        const date = document.createElement("div");
+        date.className = "s-date";
+        date.textContent = new Date(s.created_at).toLocaleString("ko-KR");
+        item.appendChild(title);
+        item.appendChild(date);
+        item.addEventListener("click", () => {
+          selectedSessionId = s.id;
+          renderSessionList();
+          updateSidebarButtons();
+          loadSession(s.id);
+        });
+        sessionListEl.appendChild(item);
+      });
+    }
+
+    async function fetchSessions() {
+      try {
+        const res = await fetch("/api/sessions");
+        const data = await res.json();
+        if (res.ok) {
+          sessions = data.sessions || [];
+          renderSessionList();
+        }
+      } catch (err) {
+        setSidebarMsg("대화 목록을 불러오지 못했습니다.");
+      }
+    }
+
+    async function saveCurrentSession() {
+      const documentText = combinedContext();
+      if (!documentText) {
+        setSidebarMsg("먼저 문서를 올려주세요.");
+        return;
+      }
+      if (history.length === 0) {
+        setSidebarMsg("저장할 대화가 없습니다.");
+        return;
+      }
+
+      saveChatBtn.disabled = true;
+      setSidebarMsg("저장 중...");
+      try {
+        const res = await fetch("/api/sessions", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ documentText, messages: history }),
+        });
+        const data = await res.json();
+        if (res.ok) {
+          setSidebarMsg("저장되었습니다.");
+          await fetchSessions();
+          selectedSessionId = data.id;
+          renderSessionList();
+          updateSidebarButtons();
+        } else {
+          setSidebarMsg(data.error || "저장에 실패했습니다.");
+        }
+      } catch (err) {
+        setSidebarMsg("저장 중 오류가 발생했습니다.");
+      } finally {
+        saveChatBtn.disabled = false;
+      }
+    }
+
+    async function loadSession(id) {
+      setSidebarMsg("불러오는 중...");
+      try {
+        const res = await fetch(`/api/sessions/${id}`);
+        const data = await res.json();
+        if (!res.ok) {
+          setSidebarMsg(data.error || "불러오기에 실패했습니다.");
+          return;
+        }
+
+        documents.clear();
+        documents.set("불러온 문서", {
+          text: data.session.document_text || "",
+          status: "ready",
+        });
+        renderFileList();
+        updateUploadStatus();
+
+        messagesEl.innerHTML = "";
+        history.length = 0;
+        const loadedMessages = data.messages || [];
+        if (loadedMessages.length === 0) {
+          addMessage("system-note", "저장된 대화 내용이 없습니다.");
+        } else {
+          loadedMessages.forEach((m) => {
+            addMessage(m.role, m.content);
+            history.push({ role: m.role, content: m.content });
+          });
+        }
+
+        setSidebarMsg("불러왔습니다.");
+      } catch (err) {
+        setSidebarMsg("불러오는 중 오류가 발생했습니다.");
+      }
+    }
+
+    async function deleteSelectedSession() {
+      if (selectedSessionId === null) return;
+      const idToDelete = selectedSessionId;
+      deleteChatBtn.disabled = true;
+      try {
+        const res = await fetch(`/api/sessions/${idToDelete}`, { method: "DELETE" });
+        const data = await res.json();
+        if (res.ok) {
+          setSidebarMsg("삭제되었습니다.");
+          selectedSessionId = null;
+          await fetchSessions();
+          updateSidebarButtons();
+        } else {
+          setSidebarMsg(data.error || "삭제에 실패했습니다.");
+        }
+      } catch (err) {
+        setSidebarMsg("삭제 중 오류가 발생했습니다.");
+      } finally {
+        deleteChatBtn.disabled = selectedSessionId === null;
+      }
+    }
+
+    function startNewChat() {
+      documents.clear();
+      renderFileList();
+      history.length = 0;
+      messagesEl.innerHTML = '<div class="msg system-note">문서를 먼저 올리면 질문할 수 있어요.</div>';
+      selectedSessionId = null;
+      renderSessionList();
+      updateSidebarButtons();
+      updateUploadStatus();
+      setSidebarMsg("");
+    }
+
+    saveChatBtn.addEventListener("click", saveCurrentSession);
+    loadChatBtn.addEventListener("click", () => {
+      if (selectedSessionId !== null) loadSession(selectedSessionId);
+    });
+    deleteChatBtn.addEventListener("click", deleteSelectedSession);
+    newChatBtn.addEventListener("click", startNewChat);
+
+    updateSidebarButtons();
+    fetchSessions();
+  </script>
+</body>
+</html>
